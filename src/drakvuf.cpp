@@ -300,6 +300,11 @@ void drakvuf_c::set_lazy_disarm(uint32_t hits)
     drakvuf_set_lazy_disarm(drakvuf, hits);
 }
 
+bool drakvuf_c::connect_qmp(const char* path)
+{
+    return drakvuf_qmp_connect(drakvuf, path);
+}
+
 void drakvuf_c::toggle_context_interception(GSList* processes)
 {
     GSList* process = processes;
