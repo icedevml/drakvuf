@@ -137,6 +137,8 @@ int qmp_init_conn(qmp_connection* qc,  const char* path)
 {
     int ret = -1;
 
+    qc->drakvuf = NULL;
+
     /* Creates a socket */
     qc->fd = socket(AF_UNIX, SOCK_STREAM, 0);
 
@@ -223,6 +225,15 @@ int qmp_init_conn(qmp_connection* qc,  const char* path)
     return 0;
 }
 
+/* Uses the QMP connection of DRAKVUF instead of one of our own */
+void qmp_init_shared_conn(qmp_connection* qc, drakvuf_t drakvuf)
+{
+    memset(qc, 0, sizeof(*qc));
+    qc->drakvuf = drakvuf;
+    qc->fd = -1;
+    qc->is_connected = true;
+}
+
 /* Sends the given data to the QMPConnection and reads the response */
 int qmp_communicate_json(qmp_connection* qc, struct json_object* in,
     struct json_object** out)
@@ -249,6 +260,21 @@ int qmp_communicate_json(qmp_connection* qc, struct json_object* in,
 /* Sends the given data to the QMPConnection and reads the response */
 int qmp_communicate(qmp_connection* qc, const char* in, char** out)
 {
+    if (qc->drakvuf)
+    {
+        char* response = NULL;
+
+        if (!drakvuf_qmp_execute(qc->drakvuf, in, &response))
+        {
+            fprintf(stderr, "QMP command failed: %s\n", in);
+            return -1;
+        }
+        if (out)
+            *out = strdup(response);
+        g_free(response);
+
+        return 0;
+    }
 
     int ret = write(qc->fd, in, strlen(in));
     if (ret == -1)
@@ -278,5 +304,9 @@ int qmp_communicate(qmp_connection* qc, const char* in, char** out)
 /* Clean-up */
 int qmp_close_conn(qmp_connection* qc)
 {
+    /* DRAKVUF's connection is not ours to close */
+    if (qc->drakvuf)
+        return 0;
+
     return close(qc->fd);
 }
