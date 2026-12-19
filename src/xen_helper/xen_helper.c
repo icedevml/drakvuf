@@ -338,6 +338,14 @@ void xen_resume(xen_interface_t* xen, domid_t domID)
     xen->xlw.xc_domain_unpause(xen->xc, domID);
 }
 
+/* Is every access to the frame refused in the altp2m view */
+bool xen_altp2m_no_access(xen_interface_t* xen, domid_t domID, uint16_t view, uint64_t gfn)
+{
+    xenmem_access_t access;
+
+    return 0 == xen->xlw.xc_altp2m_get_mem_access(xen->xc, domID, view, gfn, &access) && XENMEM_access_n == access;
+}
+
 void xen_force_resume(xen_interface_t* xen, domid_t domID)
 {
     do

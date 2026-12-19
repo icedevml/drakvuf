@@ -139,6 +139,7 @@ static const char* xc_functions[] =
     "xc_vmtrace_output_position",
     "xc_vmtrace_get_option",
     "xc_vmtrace_set_option",
+    "xc_altp2m_get_mem_access",
 };
 
 struct xenlibwrapper
@@ -224,9 +225,13 @@ struct xenlibwrapper
             (xc_interface* xch, uint32_t domid,
                 uint32_t vcpu, uint64_t key, uint64_t value);
 
+            int (*xc_altp2m_get_mem_access)
+            (xc_interface* xch, uint32_t domid,
+                uint16_t view_id, xen_pfn_t gfn, xenmem_access_t* access);
+
         };
 
-        void* p[22];
+        void* p[23];
     };
 
     void* xtl_handle;

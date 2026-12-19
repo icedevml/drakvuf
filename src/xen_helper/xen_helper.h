@@ -151,6 +151,7 @@ xen_domain_state_t xen_get_domain_state(xen_interface_t* xen, domid_t domID, int
 
 bool xen_pause(xen_interface_t* xen, domid_t domID);
 void xen_resume(xen_interface_t* xen, domid_t domID);
+bool xen_altp2m_no_access(xen_interface_t* xen, domid_t domID, uint16_t view, uint64_t gfn);
 void xen_force_resume(xen_interface_t* xen, domid_t domID);
 int xen_send_qemu_monitor_command(xen_interface_t* xen, domid_t domID, const char* command_line, char** output);
 bool xen_set_altp2m_params(xen_interface_t* xen, domid_t domID);

@@ -331,6 +331,13 @@ struct drakvuf
      */
     uint32_t lazy_disarm_hits;
 
+    /* Writes of the device model to frames with a shadow copy, see dm_write_start() */
+    uint8_t* dm_bitmap; /* shared with the device model: a bit per guest frame, set while its shadow copy is in use */
+    uint64_t dm_frames; /* frames in the bitmap */
+    uint64_t dm_events; /* writes reported so far */
+    uint64_t dm_restored; /* times the access revoked by the device model was set again */
+    uint64_t dm_faults; /* of them because a vCPU got to the frame before the event was handled */
+
     struct qmp* qmp; /* our connection to a QMP monitor of the device model, NULL without one (qmp.c) */
 };
 
